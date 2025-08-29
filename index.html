@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Modular - CNCI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cnci-blue': '#2a6aff',
+                        'cnci-orange': '#ff8500'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #2a6aff, #ff8500);
+            color: white;
+        }
+        
+        .tab-inactive {
+            background: #f8fafc;
+            color: #64748b;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #2a6aff 0%, #ff8500 100%);
+        }
+
+        .post-card {
+            transition: all 0.3s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .like-btn {
+            transition: all 0.2s ease;
+        }
+
+        .like-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .like-btn.liked {
+            color: #ef4444;
+            transform: scale(1.2);
+        }
+
+        .ai-thinking {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .ai-suggestion {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-left: 4px solid #4c51bf;
+        }
+
+        .kudos-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .kudos-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .kudos-animation {
+            animation: kudosGlow 0.6s ease-in-out;
+        }
+
+        @keyframes kudosGlow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); }
+            100% { transform: scale(1); }
+        }
+
+        .points-counter {
+            animation: pointsIncrease 0.8s ease-out;
+        }
+
+        @keyframes pointsIncrease {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); color: #ffd700; }
+            100% { transform: scale(1); }
+        }
+
+        .kudos-badge {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kudos-badge::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            opacity: 0;
+        }
+
+        .kudos-badge:hover::before {
+            animation: shine 0.8s ease-in-out;
+            opacity: 1;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 fade-in">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <img src="https://i.ibb.co/m5QcyKW/Logo-CNCI.png" alt="Logo CNCI" class="mx-auto mb-6 h-20 object-contain">
+                <h1 class="text-2xl font-bold text-gray-800 mb-2">📊 Evaluación Modular</h1>
+                <h2 class="text-lg text-cnci-blue font-semibold mb-1">Departamento de Servicios Estudiantiles</h2>
+                <p class="text-cnci-orange font-medium mb-4">Módulo M8, Agosto 2025</p>
+                <p class="text-gray-600 text-sm mb-6">🔍 Consulta tu desempeño del módulo de manera detallada ingresando tu usuario</p>
+            </div>
+            
+            <div class="space-y-4">
+                <input 
+                    type="text" 
+                    id="userInput" 
+                    placeholder="Ingresa tu usuario"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cnci-blue focus:outline-none transition-colors"
+                    onkeypress="if(event.key==='Enter') login()"
+                >
+                <button 
+                    onclick="login()" 
+                    class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                >
+                    🚀 Consultar mi Evaluación
+                </button>
+                
+                <div class="mt-4 p-3 bg-blue-50 rounded-lg text-sm">
+                    <p class="font-semibold text-blue-800 mb-2">👥 Usuarios de prueba disponibles:</p>
+                    <div class="space-y-1 text-blue-700">
+                        <div>• <strong>admin</strong> → Panel de Administrador</div>
+                        <div>• <strong>usuario01</strong> → Dashboard con Kudos</div>
+                        <div>• <strong>usuario02</strong> → Dashboard con Kudos</div>
+                        <div>• <strong>vici001</strong> → Acceso por código VICI</div>
+                    </div>
+                    <div class="mt-2 text-xs text-blue-600">
+                        💡 También puedes usar nombres como "Usuario 01" o códigos VICI
+                    </div>
+                </div>
+                <div id="loginError" class="text-red-500 text-sm text-center hidden">
+                    ❌ Usuario no encontrado. Verifica tu información.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="min-h-screen p-6 hidden fade-in">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">👨‍💼 Panel de Administrador</h1>
+                
+                <div class="flex justify-center gap-4 mb-8">
+                    <button 
+                        onclick="showLogin()" 
+                        class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                    >
+                        ← Volver al Login
+                    </button>
+                    <button 
+                        onclick="openKudosAdmin()" 
+                        class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                    >
+                        🌟 Gestionar Kudos
+                    </button>
+                    <button 
+                        onclick="confirmClearTable()" 
+                        class="bg-red-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-600 transition-colors"
+                    >
+                        🗑️ Vaciar Tabla
+                    </button>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">⚙️ Edición General</h2>
+                    <div class="grid md:grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Título Principal:</label>
+                            <input type="text" id="mainTitle" value="Evaluación Modular – Departamento de Servicios Estudiantiles" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-cnci-blue focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Subtítulo:</label>
+                            <input type="text" id="subtitle" value="Módulo M8, Agosto 2025" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-cnci-blue focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Descripción:</label>
+                            <input type="text" id="description" value="Consulta tu desempeño del módulo de manera detallada ingresando tu usuario" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-cnci-blue focus:outline-none">
+                        </div>
+                        <button onclick="saveGeneralSettings()" class="bg-cnci-blue text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                            💾 Guardar Cambios
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">👥 Tabla de Edición de Usuarios</h2>
+                        <button onclick="openAddUserModal()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors">
+                            ➕ Añadir Usuario
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full bg-white rounded-lg overflow-hidden shadow">
+                            <thead class="bg-cnci-blue text-white">
+                                <tr>
+                                    <th class="px-4 py-3 text-left">Usuario</th>
+                                    <th class="px-4 py-3 text-left">Nombre</th>
+                                    <th class="px-4 py-3 text-left">Rol</th>
+                                    <th class="px-4 py-3 text-left">Código VICI</th>
+                                    <th class="px-4 py-3 text-left">Puntaje General</th>
+                                    <th class="px-4 py-3 text-left">Kudos Points</th>
+                                    <th class="px-4 py-3 text-left">Comentarios</th>
+                                    <th class="px-4 py-3 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">📊 Edición de Categorías y Criterios de Evaluación</h2>
+                    <button onclick="openCategoriesModal()" class="bg-cnci-orange text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                        📝 Gestionar Categorías y Criterios
+                    </button>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">📈 Edición de Tendencias</h2>
+                    <button onclick="openTrendsModal()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                        📊 Gestionar Categorías de Tendencias
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button 
+                        onclick="generateAndDownloadHTML()" 
+                        class="bg-gradient-to-r from-green-500 to-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity shadow-lg"
+                    >
+                        📥 Generar y Descargar Evaluación
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="kudosAdminModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl w-full max-w-6xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold">🌟 Gestión del Sistema Kudos</h3>
+                        <p class="text-yellow-100">Administra reconocimientos y puntos del equipo</p>
+                    </div>
+                    <button onclick="closeKudosAdmin()" class="text-white hover:text-yellow-200 text-2xl">❌</button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-xl text-center">
+                        <div class="text-2xl font-bold" id="totalKudosGiven">0</div>
+                        <div class="text-sm opacity-90">Kudos Otorgados</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-4 rounded-xl text-center">
+                        <div class="text-2xl font-bold" id="activeUsers">0</div>
+                        <div class="text-sm opacity-90">Usuarios Activos</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-4 rounded-xl text-center">
+                        <div class="text-2xl font-bold" id="topCategory">-</div>
+                        <div class="text-sm opacity-90">Categoría Popular</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white p-4 rounded-xl text-center">
+                        <div class="text-2xl font-bold" id="avgPoints">0</div>
+                        <div class="text-sm opacity-90">Promedio Puntos</div>
+                    </div>
+                </div>
+
+                <div class="flex border-b mb-6">
+                    <button onclick="showKudosAdminTab('overview')" id="kudos-tab-overview" class="px-6 py-3 font-semibold border-b-2 border-orange-500 text-orange-600">
+                        📊 Resumen
+                    </button>
+                    <button onclick="showKudosAdminTab('send')" id="kudos-tab-send" class="px-6 py-3 font-semibold text-gray-500 hover:text-orange-600">
+                        🎁 Enviar Kudos
+                    </button>
+                    <button onclick="showKudosAdminTab('categories')" id="kudos-tab-categories" class="px-6 py-3 font-semibold text-gray-500 hover:text-orange-600">
+                        🏷️ Categorías
+                    </button>
+                    <button onclick="showKudosAdminTab('leaderboard')" id="kudos-tab-leaderboard" class="px-6 py-3 font-semibold text-gray-500 hover:text-orange-600">
+                        🏆 Ranking
+                    </button>
+                </div>
+
+                <div id="kudos-admin-content">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sendKudosModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-2">🤝 Reconocer a un Colega</h3>
+            <p class="text-gray-600 text-sm mb-4">Reconoce el gran trabajo de tus compañeros asesores</p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Asesor a reconocer:</label>
+                    <select id="kudosRecipient" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-orange-500 focus:outline-none">
+                        <option value="">Seleccionar colega...</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de reconocimiento:</label>
+                    <select id="kudosCategory" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-orange-500 focus:outline-none">
+                        <option value="">¿Por qué lo reconoces?</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Comparte los detalles:</label>
+                    <textarea id="kudosMessage" placeholder="Cuéntanos qué hizo tan bien tu colega y cómo te ayudó..." class="w-full px-3 py-2 border border-gray-300 rounded-lg h-24 focus:border-orange-500 focus:outline-none resize-none"></textarea>
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" id="kudosPublic" checked class="mr-2">
+                    <label for="kudosPublic" class="text-sm text-gray-700">Compartir este reconocimiento con el equipo</label>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button onclick="submitKudos()" class="flex-1 bg-gradient-to-r from-yellow-400 to-orange-500 text-white py-2 rounded-lg font-semibold hover:opacity-90">🎉 Enviar Reconocimiento</button>
+                <button onclick="closeSendKudos()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">➕ Añadir Nuevo Usuario</h3>
+            <div class="space-y-4">
+                <input type="text" id="newUsername" placeholder="Usuario" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <input type="text" id="newName" placeholder="Nombre" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <select id="newRole" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    <option value="user">Usuario</option>
+                    <option value="admin">Administrador</option>
+                </select>
+                <input type="text" id="newCodigoVici" placeholder="Código VICI" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <input type="number" id="newPuntaje" placeholder="Puntaje General" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <input type="number" id="newMeta" placeholder="Meta de Llamadas" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <textarea id="newComments" placeholder="Comentarios" class="w-full px-3 py-2 border border-gray-300 rounded-lg h-20"></textarea>
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button onclick="addUser()" class="flex-1 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600">Añadir</button>
+                <button onclick="closeAddUserModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="userDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">📋 Detalles Completos del Usuario</h3>
+                <div class="flex gap-2">
+                    <button onclick="saveUserDetails()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">💾 Guardar</button>
+                    <button onclick="closeUserDetailsModal()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">❌ Cancelar</button>
+                </div>
+            </div>
+            
+            <div id="userDetailsContent" class="space-y-6">
+                </div>
+            
+            <div class="flex gap-2 mt-6 pt-4 border-t">
+                <button onclick="saveUserDetails()" class="flex-1 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600">💾 Guardar Cambios</button>
+                <button onclick="closeUserDetailsModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="badgeIdeasModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-3xl mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">🤖 Sugerencias de Insignias IA</h3>
+                <button onclick="closeBadgeIdeasModal()" class="text-gray-500 hover:text-gray-700 text-2xl">❌</button>
+            </div>
+            
+            <div id="badgeIdeasContent" class="space-y-4">
+                </div>
+            
+            <div class="flex gap-2 mt-6 pt-4 border-t">
+                <button onclick="regenerateBadgeIdeas()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600">🔄 Regenerar Ideas</button>
+                <button onclick="closeBadgeIdeasModal()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="workPlanAIModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-4xl mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">🤖 Asistente IA - Plan de Trabajo Personalizado</h3>
+                <button onclick="closeWorkPlanAI()" class="text-gray-500 hover:text-gray-700 text-2xl">❌</button>
+            </div>
+            
+            <div id="workPlanAIContent" class="space-y-4">
+                </div>
+            
+            <div class="flex gap-2 mt-6 pt-4 border-t">
+                <button onclick="regenerateWorkPlan()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">🔄 Regenerar Plan</button>
+                <button onclick="closeWorkPlanAI()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="categoriesModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Gestión de Categorías y Criterios</h3>
+            
+            <div class="mb-4">
+                <button onclick="addCategory()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 mr-2">➕ Añadir Categoría</button>
+            </div>
+            
+            <div id="categoriesList" class="space-y-4 mb-6">
+                </div>
+            
+            <div class="flex gap-2">
+                <button onclick="saveCategoriesChanges()" class="flex-1 bg-cnci-blue text-white py-2 rounded-lg hover:opacity-90">💾 Guardar</button>
+                <button onclick="closeCategoriesModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="trendsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">📈 Gestión de Categorías de Tendencias</h3>
+            
+            <div class="mb-4">
+                <button onclick="addTrendCategory()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 mr-2">➕ Añadir Categoría</button>
+            </div>
+            
+            <div id="trendsList" class="space-y-4 mb-6">
+                </div>
+            
+            <div class="flex gap-2">
+                <button onclick="saveTrendsChanges()" class="flex-1 bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600">💾 Guardar</button>
+                <button onclick="closeTrendsModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">⚠️ Confirmación</h3>
+            <p class="text-gray-600 mb-6">¿Estás seguro de que deseas eliminar todos los datos de la tabla? Esta acción no se puede deshacer.</p>
+            <div class="flex gap-2">
+                <button onclick="clearTable()" class="flex-1 bg-red-500 text-white py-2 rounded-lg hover:bg-red-600">Sí, Eliminar</button>
+                <button onclick="closeConfirmModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="collaborativeBoardModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl w-full max-w-6xl mx-4 max-h-[90vh] overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold">🤝 Pizarra Colaborativa</h3>
+                        <p class="text-purple-100">Comparte consejos y recomendaciones con tus compañeros</p>
+                    </div>
+                    <button onclick="closeCollaborativeBoard()" class="text-white hover:text-purple-200 text-2xl">❌</button>
+                </div>
+            </div>
+            
+            <div class="p-6 max-h-[70vh] overflow-y-auto">
+                <div class="bg-gray-50 rounded-xl p-6 mb-6">
+                    <h4 class="text-lg font-semibold text-gray-800 mb-4">✍️ Comparte un Consejo</h4>
+                    <div class="space-y-4">
+                        <input type="text" id="postTitle" placeholder="Título de tu consejo..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                        <textarea id="postContent" placeholder="Escribe tu consejo o recomendación aquí..." class="w-full px-4 py-3 border border-gray-300 rounded-lg h-24 focus:border-purple-500 focus:outline-none resize-none"></textarea>
+                        <div class="flex gap-2">
+                            <select id="postCategory" class="px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                <option value="general">💡 General</option>
+                                <option value="comunicacion">💬 Comunicación</option>
+                                <option value="organizacion">📋 Organización</option>
+                                <option value="motivacion">🚀 Motivación</option>
+                                <option value="tecnico">🔧 Técnico</option>
+                            </select>
+                            <button onclick="addPost()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                                📝 Publicar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="postsList" class="space-y-4">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard" class="min-h-screen p-6 hidden fade-in">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800">📈 Dashboard de Evaluación</h1>
+                        <p class="text-cnci-blue font-semibold" id="userWelcome">Bienvenido, Usuario</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="kudos-badge bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-full font-bold shadow-lg">
+                            <span class="text-sm">🌟 Kudos:</span>
+                            <span id="userKudosPoints" class="text-lg ml-1">0</span>
+                        </div>
+                        <button onclick="openSendKudos()" class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                            🤝 Reconocer Colega
+                        </button>
+                        <button 
+                            onclick="showLogin()" 
+                            class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+                        >
+                            ← Volver
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="flex border-b">
+                    <button onclick="showTab('resumen')" id="tab-resumen" class="flex-1 py-4 px-6 font-semibold transition-all tab-active">
+                        📊 Resumen General
+                    </button>
+                    <button onclick="showTab('tendencias')" id="tab-tendencias" class="flex-1 py-4 px-6 font-semibold transition-all tab-inactive">
+                        📈 Tendencias
+                    </button>
+                    <button onclick="showTab('insignias')" id="tab-insignias" class="flex-1 py-4 px-6 font-semibold transition-all tab-inactive">
+                        🏆 Insignias
+                    </button>
+                    <button onclick="showTab('kudos')" id="tab-kudos" class="flex-1 py-4 px-6 font-semibold transition-all tab-inactive">
+                        🤝 Reconocimientos
+                    </button>
+                    <button onclick="showTab('plan')" id="tab-plan" class="flex-1 py-4 px-6 font-semibold transition-all tab-inactive">
+                        📋 Plan de Trabajo
+                    </button>
+                </div>
+
+                <div class="p-8">
+                    <div id="content-resumen" class="slide-in">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">📊 Resumen General del Desempeño</h2>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <div class="bg-gradient-to-br from-cnci-blue to-blue-600 text-white p-6 rounded-xl">
+                                <div class="text-3xl mb-2">🎯</div>
+                                <div class="text-2xl font-bold">85%</div>
+                                <div class="text-sm opacity-90">Calificación General</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-cnci-orange to-orange-600 text-white p-6 rounded-xl">
+                                <div class="text-3xl mb-2">📚</div>
+                                <div class="text-2xl font-bold">24</div>
+                                <div class="text-sm opacity-90">Estudiantes Atendidos</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-6 rounded-xl">
+                                <div class="text-3xl mb-2">⏰</div>
+                                <div class="text-2xl font-bold">92%</div>
+                                <div class="text-sm opacity-90">Puntualidad</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-6 rounded-xl">
+                                <div class="text-3xl mb-2">💬</div>
+                                <div class="text-2xl font-bold">4.7</div>
+                                <div class="text-sm opacity-90">Satisfacción</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">🌟 Fortalezas Destacadas</h3>
+                                <ul class="space-y-2">
+                                    <li class="flex items-center text-green-600"><span class="mr-2">✅</span> Excelente comunicación con estudiantes</li>
+                                    <li class="flex items-center text-green-600"><span class="mr-2">✅</span> Puntualidad en asesorías</li>
+                                    <li class="flex items-center text-green-600"><span class="mr-2">✅</span> Dominio del contenido académico</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">🎯 Áreas de Mejora</h3>
+                                <ul class="space-y-2">
+                                    <li class="flex items-center text-cnci-orange"><span class="mr-2">🔄</span> Seguimiento post-asesoría</li>
+                                    <li class="flex items-center text-cnci-orange"><span class="mr-2">🔄</span> Uso de herramientas digitales</li>
+                                    <li class="flex items-center text-cnci-orange"><span class="mr-2">🔄</span> Documentación de casos</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="content-tendencias" class="hidden slide-in">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">📈 Análisis de Tendencias</h2>
+                        <div class="grid md:grid-cols-2 gap-6 mb-8">
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">📊 Evolución Mensual</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <span>Junio 2025</span>
+                                        <div class="flex items-center">
+                                            <div class="w-32 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-cnci-blue h-2 rounded-full" style="width: 78%"></div>
+                                            </div>
+                                            <span class="text-sm font-semibold">78%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span>Julio 2025</span>
+                                        <div class="flex items-center">
+                                            <div class="w-32 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-cnci-blue h-2 rounded-full" style="width: 82%"></div>
+                                            </div>
+                                            <span class="text-sm font-semibold">82%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span>Agosto 2025</span>
+                                        <div class="flex items-center">
+                                            <div class="w-32 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-cnci-orange h-2 rounded-full" style="width: 85%"></div>
+                                            </div>
+                                            <span class="text-sm font-semibold">85%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">🎯 Métricas Clave</h3>
+                                <div class="space-y-4">
+                                    <div class="flex justify-between">
+                                        <span>Tiempo de Respuesta</span>
+                                        <span class="text-green-600 font-semibold">↗️ +15%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Satisfacción Estudiantil</span>
+                                        <span class="text-green-600 font-semibold">↗️ +8%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Casos Resueltos</span>
+                                        <span class="text-cnci-orange font-semibold">↗️ +12%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="content-insignias" class="hidden slide-in">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">🏆 Insignias y Reconocimientos</h2>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 text-white p-6 rounded-xl text-center">
+                                <div class="text-4xl mb-3">🥇</div>
+                                <h3 class="font-bold text-lg mb-2">Asesor Estrella</h3>
+                                <p class="text-sm opacity-90">Excelencia en atención estudiantil</p>
+                                <div class="mt-3 text-xs bg-white bg-opacity-20 rounded-full px-3 py-1">Agosto 2025</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-cnci-blue to-blue-600 text-white p-6 rounded-xl text-center">
+                                <div class="text-4xl mb-3">⚡</div>
+                                <h3 class="font-bold text-lg mb-2">Respuesta Rápida</h3>
+                                <p class="text-sm opacity-90">Tiempo de respuesta excepcional</p>
+                                <div class="mt-3 text-xs bg-white bg-opacity-20 rounded-full px-3 py-1">Julio 2025</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-cnci-orange to-orange-600 text-white p-6 rounded-xl text-center">
+                                <div class="text-4xl mb-3">🎯</div>
+                                <h3 class="font-bold text-lg mb-2">Meta Alcanzada</h3>
+                                <p class="text-sm opacity-90">Superó objetivos mensuales</p>
+                                <div class="mt-3 text-xs bg-white bg-opacity-20 rounded-full px-3 py-1">Junio 2025</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">🎖️ Próximas Insignias</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="flex items-center p-4 bg-white rounded-lg">
+                                    <div class="text-2xl mr-4">🌟</div>
+                                    <div>
+                                        <h4 class="font-semibold">Mentor Experto</h4>
+                                        <p class="text-sm text-gray-600">Progreso: 80% completado</p>
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                            <div class="bg-cnci-blue h-2 rounded-full" style="width: 80%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-4 bg-white rounded-lg">
+                                    <div class="text-2xl mr-4">🚀</div>
+                                    <div>
+                                        <h4 class="font-semibold">Innovador Digital</h4>
+                                        <p class="text-sm text-gray-600">Progreso: 65% completado</p>
+                                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                            <div class="bg-cnci-orange h-2 rounded-full" style="width: 65%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="content-kudos" class="hidden slide-in">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">🤝 Reconocimientos entre Colegas</h2>
+                        
+                        <div class="grid md:grid-cols-4 gap-6 mb-8">
+                            <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 text-white p-6 rounded-xl text-center">
+                                <div class="text-3xl mb-2">🏆</div>
+                                <div class="text-2xl font-bold" id="myKudosPoints">0</div>
+                                <div class="text-sm opacity-90">Puntos de Reconocimiento</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-6 rounded-xl text-center">
+                                <div class="text-3xl mb-2">🎉</div>
+                                <div class="text-2xl font-bold" id="kudosReceived">0</div>
+                                <div class="text-sm opacity-90">Reconocimientos Recibidos</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-6 rounded-xl text-center">
+                                <div class="text-3xl mb-2">🤝</div>
+                                <div class="text-2xl font-bold" id="kudosGiven">0</div>
+                                <div class="text-sm opacity-90">Colegas Reconocidos</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-6 rounded-xl text-center">
+                                <div class="text-3xl mb-2">📊</div>
+                                <div class="text-2xl font-bold" id="myRanking">-</div>
+                                <div class="text-sm opacity-90">Posición en Equipo</div>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">🎉 Reconocimientos Recientes</h3>
+                                <div id="recentKudosReceived" class="space-y-3">
+                                    </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">🏆 Ranking del Equipo</h3>
+                                <div id="kudosLeaderboard" class="space-y-2">
+                                    </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">🏷️ Categorías de Reconocimiento</h3>
+                            <div class="grid md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                </div>
+                        </div>
+                    </div>
+
+                    <div id="content-plan" class="hidden slide-in">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">📋 Plan de Trabajo y Objetivos</h2>
+                        
+                        <div class="mb-6 flex justify-center gap-4">
+                            <button onclick="openWorkPlanAI()" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity shadow-lg">
+                                🤖 Asistente IA - Plan Personalizado
+                            </button>
+                            <button onclick="openCollaborativeBoard()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity shadow-lg">
+                                🤝 Abrir Pizarra Colaborativa
+                            </button>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">🎯 Objetivos del Próximo Mes</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-start">
+                                        <input type="checkbox" checked class="mt-1 mr-3">
+                                        <div>
+                                            <p class="font-medium">Mejorar tiempo de respuesta</p>
+                                            <p class="text-sm text-gray-600">Meta: Reducir a menos de 2 horas</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <input type="checkbox" class="mt-1 mr-3">
+                                        <div>
+                                            <p class="font-medium">Capacitación en herramientas digitales</p>
+                                            <p class="text-sm text-gray-600">Completar curso de plataformas virtuales</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <input type="checkbox" class="mt-1 mr-3">
+                                        <div>
+                                            <p class="font-medium">Incrementar seguimiento</p>
+                                            <p class="text-sm text-gray-600">Implementar sistema de seguimiento post-asesoría</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">📅 Actividades Programadas</h3>
+                                <div class="space-y-3">
+                                    <div class="bg-white p-3 rounded-lg border-l-4 border-cnci-blue">
+                                        <p class="font-medium">Taller de Comunicación Efectiva</p>
+                                        <p class="text-sm text-gray-600">📅 15 de Septiembre, 2025</p>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border-l-4 border-cnci-orange">
+                                        <p class="font-medium">Evaluación Intermedia</p>
+                                        <p class="text-sm text-gray-600">📅 30 de Septiembre, 2025</p>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border-l-4 border-green-500">
+                                        <p class="font-medium">Reunión de Retroalimentación</p>
+                                        <p class="text-sm text-gray-600">📅 10 de Octubre, 2025</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-gradient-to-r from-cnci-blue to-cnci-orange text-white p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold mb-2">💡 Recomendaciones Personalizadas</h3>
+                            <p class="mb-4">Basado en tu desempeño actual, te sugerimos enfocarte en:</p>
+                            <ul class="space-y-2">
+                                <li class="flex items-center"><span class="mr-2">🔹</span> Implementar técnicas de seguimiento proactivo</li>
+                                <li class="flex items-center"><span class="mr-2">🔹</span> Explorar nuevas herramientas de comunicación digital</li>
+                                <li class="flex items-center"><span class="mr-2">🔹</span> Participar en comunidades de práctica entre asesores</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de Kudos - Diseñado específicamente para Asesores Académicos
+        let kudosSystem = {
+            kudos: [
+                {
+                    id: 1,
+                    fromUser: 'admin',
+                    fromName: 'Administrador',
+                    toUser: 'usuario01',
+                    toName: 'Usuario 01',
+                    category: 'colaboracion',
+                    points: 30,
+                    message: 'Gracias por compartir tu estrategia para casos de deserción. Me ayudó mucho con el estudiante de ingeniería.',
+                    timestamp: new Date('2025-01-20T14:30:00'),
+                    isPublic: true
+                },
+                {
+                    id: 2,
+                    fromUser: 'usuario02',
+                    fromName: 'Usuario 02',
+                    toUser: 'usuario01',
+                    toName: 'Usuario 01',
+                    category: 'conocimiento',
+                    points: 25,
+                    message: 'Tu explicación sobre el proceso de reincorporación fue perfecta. Los estudiantes lo entendieron inmediatamente.',
+                    timestamp: new Date('2025-01-19T16:45:00'),
+                    isPublic: true
+                },
+                {
+                    id: 3,
+                    fromUser: 'admin',
+                    fromName: 'Administrador',
+                    toUser: 'usuario02',
+                    toName: 'Usuario 02',
+                    category: 'resolucion',
+                    points: 35,
+                    message: 'Increíble cómo resolviste el conflicto de horarios de María. Muy creativo y efectivo.',
+                    timestamp: new Date('2025-01-18T11:20:00'),
+                    isPublic: true
+                }
+            ],
+            // Categorías específicas para Asesores Académicos
+            categories: {
+                colaboracion: { 
+                    name: 'Colaboración y Apoyo', 
+                    icon: '🤝', 
+                    color: 'blue', 
+                    points: 30,
+                    description: 'Por brindar apoyo excepcional a colegas'
+                },
+                conocimiento: { 
+                    name: 'Conocimiento Compartido', 
+                    icon: '📚', 
+                    color: 'green', 
+                    points: 25,
+                    description: 'Por compartir expertise y mejores prácticas'
+                },
+                resolucion: { 
+                    name: 'Resolución Creativa', 
+                    icon: '💡', 
+                    color: 'purple', 
+                    points: 35,
+                    description: 'Por encontrar soluciones innovadoras'
+                },
+                mentoria: { 
+                    name: 'Excelente Mentoría', 
+                    icon: '🌟', 
+                    color: 'yellow', 
+                    points: 40,
+                    description: 'Por guiar y desarrollar a otros asesores'
+                }
+            },
+            userPoints: {
+                usuario01: 125,
+                usuario02: 85,
+                usuario03: 60,
+                usuario04: 45,
+                admin: 0
+            }
+        };
+
+        let kudosIdCounter = 4;
+
+        // Base de datos simulada expandida
+        let users = {
+            // Usuarios regulares con datos completos
+            usuario01: { 
+                role: 'user', 
+                name: 'Usuario 01', 
+                codigoVici: 'VICI001',
+                puntajeGeneral: 85,
+                metaLlamadas: 50,
+                comentarios: 'Excelente desempeño en atención al cliente',
+                detalles: {
+                    calificacionGeneral: 85,
+                    estudiantesAtendidos: 24,
+                    puntualidad: 92,
+                    satisfaccion: 4.7,
+                    fortalezas: ['Excelente comunicación', 'Puntualidad', 'Dominio del contenido'],
+                    areasMejora: ['Seguimiento post-asesoría', 'Herramientas digitales', 'Documentación'],
+                    tendencias: {
+                        junio: 78,
+                        julio: 82,
+                        agosto: 85
+                    },
+                    criterios: {
+                        retencion: 8.5,
+                        reincorporacion: 7.8,
+                        satisfaccionEstudiantil: 9.2,
+                        puntualidad: 9.0,
+                        comunicacion: 8.8
+                    },
+                    enlaces: {
+                        detallesEvaluacion: '#evaluacion-detallada',
+                        planTrabajo: '#plan-trabajo-personalizado'
+                    }
+                }
+            },
+            usuario02: { 
+                role: 'user', 
+                name: 'Usuario 02', 
+                codigoVici: 'VICI002',
+                puntajeGeneral: 78,
+                metaLlamadas: 45,
+                comentarios: 'Buen rendimiento, necesita mejorar seguimiento',
+                detalles: {
+                    calificacionGeneral: 78,
+                    estudiantesAtendidos: 22,
+                    puntualidad: 88,
+                    satisfaccion: 4.3,
+                    fortalezas: ['Empatía con estudiantes', 'Resolución de problemas'],
+                    areasMejora: ['Puntualidad', 'Seguimiento', 'Documentación'],
+                    tendencias: {
+                        junio: 75,
+                        julio: 76,
+                        agosto: 78
+                    },
+                    criterios: {
+                        retencion: 7.8,
+                        reincorporacion: 7.2,
+                        satisfaccionEstudiantil: 8.6,
+                        puntualidad: 7.5,
+                        comunicacion: 8.1
+                    },
+                    enlaces: {
+                        detallesEvaluacion: '#evaluacion-detallada-02',
+                        planTrabajo: '#plan-trabajo-02'
+                    }
+                }
+            }
+        };
+
+        // Generar usuarios restantes automáticamente
+        for (let i = 3; i <= 18; i++) {
+            const userKey = `usuario${i.toString().padStart(2, '0')}`;
+            const viciCode = `VICI${i.toString().padStart(3, '0')}`;
+            users[userKey] = {
+                role: 'user',
+                name: `Usuario ${i.toString().padStart(2, '0')}`,
+                codigoVici: viciCode,
+                puntajeGeneral: Math.floor(Math.random() * 30) + 70, // 70-100
+                metaLlamadas: Math.floor(Math.random() * 20) + 40, // 40-60
+                comentarios: `Comentarios para usuario ${i}`,
+                detalles: {
+                    calificacionGeneral: Math.floor(Math.random() * 30) + 70,
+                    estudiantesAtendidos: Math.floor(Math.random() * 15) + 15,
+                    puntualidad: Math.floor(Math.random() * 20) + 80,
+                    satisfaccion: (Math.random() * 1.5 + 3.5).toFixed(1),
+                    fortalezas: ['Comunicación efectiva', 'Conocimiento técnico'],
+                    areasMejora: ['Seguimiento', 'Documentación'],
+                    tendencias: {
+                        junio: Math.floor(Math.random() * 20) + 70,
+                        julio: Math.floor(Math.random() * 20) + 75,
+                        agosto: Math.floor(Math.random() * 20) + 75
+                    },
+                    criterios: {
+                        retencion: (Math.random() * 3 + 7).toFixed(1),
+                        reincorporacion: (Math.random() * 3 + 7).toFixed(1),
+                        satisfaccionEstudiantil: (Math.random() * 3 + 7).toFixed(1),
+                        puntualidad: (Math.random() * 3 + 7).toFixed(1),
+                        comunicacion: (Math.random() * 3 + 7).toFixed(1)
+                    },
+                    enlaces: {
+                        detallesEvaluacion: `#evaluacion-${userKey}`,
+                        planTrabajo: `#plan-${userKey}`
+                    }
+                }
+            };
+            
+            // Añadir puntos de kudos aleatorios
+            kudosSystem.userPoints[userKey] = Math.floor(Math.random() * 100) + 20;
+        }
+
+        // Usuario administrador
+        users.admin = { 
+            role: 'admin', 
+            name: 'Administrador', 
+            codigoVici: 'ADMIN001',
+            puntajeGeneral: 100,
+            metaLlamadas: 0,
+            comentarios: 'Usuario administrador del sistema'
+        };
+
+        // Códigos VICI como alternativa de acceso - Crear referencias directas
+        Object.keys(users).forEach(key => {
+            if (users[key].codigoVici && key !== 'admin') {
+                const viciKey = users[key].codigoVici.toLowerCase();
+                // No duplicar el objeto, solo crear referencia
+                if (!users[viciKey]) {
+                    users[viciKey] = users[key];
+                }
+            }
+        });
+        
+        // Asegurar que vici001 apunte a usuario01
+        if (users.usuario01 && !users.vici001) {
+            users.vici001 = users.usuario01;
+        }
+
+        // Base de datos de posts colaborativos
+        let collaborativePosts = [
+            {
+                id: 1,
+                title: "Técnica de Escucha Activa",
+                content: "Siempre repito lo que el estudiante me dice para confirmar que entendí correctamente. Esto mejora mucho la comunicación.",
+                author: "María González",
+                category: "comunicacion",
+                timestamp: new Date('2025-01-20T10:30:00'),
+                likes: 12,
+                likedBy: [],
+                comments: [
+                    {
+                        id: 1,
+                        author: "Carlos Ruiz",
+                        content: "Excelente técnica, la voy a implementar",
+                        timestamp: new Date('2025-01-20T11:00:00')
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Organización de Horarios",
+                content: "Uso un calendario digital compartido con mis estudiantes para que puedan ver mi disponibilidad en tiempo real.",
+                author: "Ana López",
+                category: "organizacion",
+                timestamp: new Date('2025-01-19T14:15:00'),
+                likes: 8,
+                likedBy: [],
+                comments: []
+            },
+            {
+                id: 3,
+                title: "Motivación en Momentos Difíciles",
+                content: "Cuando un estudiante está desanimado, comparto historias de éxito de otros estudiantes (sin nombres) para inspirarlos.",
+                author: "Roberto Silva",
+                category: "motivacion",
+                timestamp: new Date('2025-01-18T16:45:00'),
+                likes: 15,
+                likedBy: [],
+                comments: [
+                    {
+                        id: 1,
+                        author: "Laura Martín",
+                        content: "Me encanta esta idea, muy inspiradora",
+                        timestamp: new Date('2025-01-18T17:00:00')
+                    },
+                    {
+                        id: 2,
+                        author: "Diego Herrera",
+                        content: "¿Tienes algún ejemplo específico que puedas compartir?",
+                        timestamp: new Date('2025-01-18T17:30:00')
+                    }
+                ]
+            }
+        ];
+
+        // Configuración general editable
+        let generalSettings = {
+            mainTitle: "Evaluación Modular – Departamento de Servicios Estudiantiles",
+            subtitle: "Módulo M8, Agosto 2025",
+            description: "Consulta tu desempeño del módulo de manera detallada ingresando tu usuario"
+        };
+
+        // Categorías y criterios editables
+        let evaluationCategories = [
+            { id: 1, name: 'Retención', criteria: ['Seguimiento de estudiantes', 'Estrategias de retención'] },
+            { id: 2, name: 'Reincorporación', criteria: ['Procesos de reingreso', 'Apoyo académico'] },
+            { id: 3, name: 'Satisfacción Estudiantil', criteria: ['Calidad de atención', 'Resolución de dudas'] },
+            { id: 4, name: 'Puntualidad', criteria: ['Asistencia a citas', 'Cumplimiento de horarios'] },
+            { id: 5, name: 'Comunicación', criteria: ['Claridad en explicaciones', 'Empatía'] }
+        ];
+
+        // Categorías de tendencias editables
+        let trendCategories = [
+            { id: 1, name: 'Retención', description: 'Porcentaje de estudiantes retenidos' },
+            { id: 2, name: 'Reincorporación', description: 'Estudiantes que regresan al programa' },
+            { id: 3, name: 'Satisfacción', description: 'Nivel de satisfacción general' },
+            { id: 4, name: 'Eficiencia', description: 'Tiempo de resolución de casos' }
+        ];
+
+        let currentUser = null;
+        let editingUserId = null;
+        let postIdCounter = 4;
+        let currentBadgeUserId = null;
+
+        // ===== FUNCIONES DEL SISTEMA KUDOS =====
+
+        // Abrir modal para enviar kudos
+        function openSendKudos() {
+            document.getElementById('sendKudosModal').classList.remove('hidden');
+            loadKudosRecipients();
+            loadKudosCategories();
+        }
+
+        // Cerrar modal enviar kudos
+        function closeSendKudos() {
+            document.getElementById('sendKudosModal').classList.add('hidden');
+            // Limpiar formulario
+            document.getElementById('kudosRecipient').value = '';
+            document.getElementById('kudosCategory').value = '';
+            document.getElementById('kudosMessage').value = '';
+            document.getElementById('kudosPublic').checked = true;
+        }
+
+        // Cargar lista de destinatarios
+        function loadKudosRecipients() {
+            const select = document.getElementById('kudosRecipient');
+            select.innerHTML = '<option value="">Seleccionar usuario...</option>';
+            
+            Object.keys(users).forEach(key => {
+                if (key !== currentUser?.name?.toLowerCase().replace(' ', '') && users[key].role === 'user') {
+                    const user = users[key];
+                    select.innerHTML += `<option value="${key}">${user.name}</option>`;
+                }
+            });
+        }
+
+        // Cargar categorías de kudos
+        function loadKudosCategories() {
+            const select = document.getElementById('kudosCategory');
+            select.innerHTML = '<option value="">Seleccionar categoría...</option>';
+            
+            Object.keys(kudosSystem.categories).forEach(key => {
+                const category = kudosSystem.categories[key];
+                select.innerHTML += `<option value="${key}">${category.icon} ${category.name} (${category.points} pts)</option>`;
+            });
+        }
+
+        // Enviar kudos
+        function submitKudos() {
+            const recipient = document.getElementById('kudosRecipient').value;
+            const category = document.getElementById('kudosCategory').value;
+            const message = document.getElementById('kudosMessage').value.trim();
+            const isPublic = document.getElementById('kudosPublic').checked;
+
+            if (!recipient || !category || !message) {
+                alert('❌ Por favor completa todos los campos');
+                return;
+            }
+
+            const recipientUser = users[recipient];
+            const categoryData = kudosSystem.categories[category];
+            const fromUserId = currentUser.originalKey || currentUser.username;
+
+            const newKudos = {
+                id: kudosIdCounter++,
+                fromUser: fromUserId,
+                fromName: currentUser.name,
+                toUser: recipient,
+                toName: recipientUser.name,
+                category: category,
+                points: categoryData.points,
+                message: message,
+                timestamp: new Date(),
+                isPublic: isPublic
+            };
+
+            kudosSystem.kudos.push(newKudos);
+            
+            // Actualizar puntos del usuario
+            if (!kudosSystem.userPoints[recipient]) {
+                kudosSystem.userPoints[recipient] = 0;
+            }
+            kudosSystem.userPoints[recipient] += categoryData.points;
+
+            closeSendKudos();
+            
+            // Mostrar animación de éxito
+            showKudosSuccessAnimation(recipientUser.name, categoryData.points);
+            
+            // Actualizar vista si estamos en el tab de kudos
+            if (document.getElementById('content-kudos').classList.contains('slide-in') && 
+                !document.getElementById('content-kudos').classList.contains('hidden')) {
+                loadKudosContent();
+            }
+        }
+
+        // Mostrar animación de éxito
+        function showKudosSuccessAnimation(recipientName, points) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-4 rounded-lg shadow-lg z-50 kudos-animation';
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="text-2xl">🎉</div>
+                    <div>
+                        <div class="font-bold">¡Reconocimiento Enviado!</div>
+                        <div class="text-sm opacity-90">${recipientName} ha recibido ${points} puntos</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Cargar contenido del tab kudos
+        function loadKudosContent() {
+            if (!currentUser) return;
+
+            // Usar la clave original del usuario
+            const currentUserId = currentUser.originalKey;
+            
+            // Actualizar estadísticas personales
+            const myPoints = kudosSystem.userPoints[currentUserId] || 0;
+            const receivedKudos = kudosSystem.kudos.filter(k => k.toUser === currentUserId);
+            const givenKudos = kudosSystem.kudos.filter(k => k.fromUser === currentUserId);
+            
+            document.getElementById('myKudosPoints').textContent = myPoints;
+            document.getElementById('userKudosPoints').textContent = myPoints;
+            document.getElementById('kudosReceived').textContent = receivedKudos.length;
+            document.getElementById('kudosGiven').textContent = givenKudos.length;
+            
+            // Calcular ranking
+            const sortedUsers = Object.entries(kudosSystem.userPoints)
+                .filter(([key]) => users[key] && users[key].role === 'user')
+                .sort(([,a], [,b]) => b - a);
+            
+            const myRank = sortedUsers.findIndex(([key]) => key === currentUserId) + 1;
+            document.getElementById('myRanking').textContent = myRank > 0 ? `#${myRank}` : '-';
+
+            // Cargar kudos recibidos recientes
+            loadRecentKudosReceived(currentUserId);
+            
+            // Cargar leaderboard
+            loadKudosLeaderboard();
+            
+            // Cargar categorías
+            loadKudosCategoriesDisplay();
+        }
+
+        // Cargar kudos recibidos recientes
+        function loadRecentKudosReceived(userId) {
+            const container = document.getElementById('recentKudosReceived');
+            const recentKudos = kudosSystem.kudos
+                .filter(k => k.toUser === userId && k.isPublic)
+                .sort((a, b) => b.timestamp - a.timestamp)
+                .slice(0, 5);
+
+            if (recentKudos.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">Aún no has recibido reconocimientos. ¡Sigue haciendo un gran trabajo!</p>';
+                return;
+            }
+
+            container.innerHTML = recentKudos.map(kudos => {
+                const category = kudosSystem.categories[kudos.category];
+                return `
+                    <div class="kudos-card bg-white p-4 rounded-lg border-l-4 border-${category.color}-400">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">${category.icon}</span>
+                                <span class="font-semibold text-sm">${category.name}</span>
+                            </div>
+                            <span class="bg-${category.color}-100 text-${category.color}-800 px-2 py-1 rounded-full text-xs font-bold">
+                                +${kudos.points} pts
+                            </span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">${kudos.message}</p>
+                        <div class="flex justify-between items-center text-xs text-gray-500">
+                            <span>De: ${kudos.fromName}</span>
+                            <span>${formatTimestamp(kudos.timestamp)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Cargar leaderboard de kudos
+        function loadKudosLeaderboard() {
+            const container = document.getElementById('kudosLeaderboard');
+            const sortedUsers = Object.entries(kudosSystem.userPoints)
+                .filter(([key]) => users[key] && users[key].role === 'user')
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 10);
+
+            const currentUserId = currentUser ? currentUser.originalKey : '';
+
+            container.innerHTML = sortedUsers.map(([userId, points], index) => {
+                const user = users[userId];
+                const isCurrentUser = userId === currentUserId;
+                const medals = ['🥇', '🥈', '🥉'];
+                const medal = index < 3 ? medals[index] : `#${index + 1}`;
+                
+                return `
+                    <div class="flex items-center justify-between p-2 rounded-lg ${isCurrentUser ? 'bg-yellow-50 border border-yellow-200' : 'bg-white'}">
+                        <div class="flex items-center gap-3">
+                            <span class="text-lg font-bold w-8">${medal}</span>
+                            <span class="font-medium ${isCurrentUser ? 'text-yellow-800' : 'text-gray-800'}">${user.name}</span>
+                        </div>
+                        <span class="font-bold text-orange-600">${points} pts</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Cargar display de categorías
+        function loadKudosCategoriesDisplay() {
+            const container = document.querySelector('#content-kudos .grid.md\\:grid-cols-3');
+            if (!container) return;
+
+            container.innerHTML = Object.entries(kudosSystem.categories).map(([key, category]) => `
+                <div class="bg-white p-4 rounded-lg border border-gray-200 text-center hover:shadow-md transition-shadow">
+                    <div class="text-2xl mb-2">${category.icon}</div>
+                    <h4 class="font-semibold text-sm text-gray-800 mb-1">${category.name}</h4>
+                    <p class="text-xs text-gray-600 mb-2">${category.points} puntos</p>
+                    <div class="text-xs text-gray-500">
+                        ${kudosSystem.kudos.filter(k => k.category === key).length} otorgados
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== FUNCIONES DEL PANEL ADMIN KUDOS =====
+
+        // Abrir gestión de kudos (admin)
+        function openKudosAdmin() {
+            document.getElementById('kudosAdminModal').classList.remove('hidden');
+            showKudosAdminTab('overview');
+        }
+
+        // Cerrar gestión de kudos (admin)
+        function closeKudosAdmin() {
+            document.getElementById('kudosAdminModal').classList.add('hidden');
+        }
+
+        // Mostrar tab de admin kudos
+        function showKudosAdminTab(tabName) {
+            // Actualizar tabs
+            const tabs = ['overview', 'send', 'categories', 'leaderboard'];
+            tabs.forEach(tab => {
+                const tabElement = document.getElementById(`kudos-tab-${tab}`);
+                if (tab === tabName) {
+                    tabElement.className = 'px-6 py-3 font-semibold border-b-2 border-orange-500 text-orange-600';
+                } else {
+                    tabElement.className = 'px-6 py-3 font-semibold text-gray-500 hover:text-orange-600';
+                }
+            });
+
+            // Cargar contenido
+            loadKudosAdminContent(tabName);
+        }
+
+        // Cargar contenido de admin kudos
+        function loadKudosAdminContent(tabName) {
+            const container = document.getElementById('kudos-admin-content');
+            
+            switch(tabName) {
+                case 'overview':
+                    loadKudosOverview(container);
+                    break;
+                case 'send':
+                    loadKudosAdminSend(container);
+                    break;
+                case 'categories':
+                    loadKudosAdminCategories(container);
+                    break;
+                case 'leaderboard':
+                    loadKudosAdminLeaderboard(container);
+                    break;
+            }
+            
+            // Actualizar estadísticas generales
+            updateKudosStats();
+        }
+
+        // Actualizar estadísticas generales
+        function updateKudosStats() {
+            const totalKudos = kudosSystem.kudos.length;
+            const activeUsers = Object.keys(kudosSystem.userPoints).filter(key => 
+                users[key] && users[key].role === 'user' && kudosSystem.userPoints[key] > 0
+            ).length;
+            
+            const categoryCount = {};
+            kudosSystem.kudos.forEach(k => {
+                categoryCount[k.category] = (categoryCount[k.category] || 0) + 1;
+            });
+            
+            const topCategory = Object.entries(categoryCount)
+                .sort(([,a], [,b]) => b - a)[0];
+            
+            const avgPoints = totalKudos > 0 ? 
+                Math.round(Object.values(kudosSystem.userPoints).reduce((a, b) => a + b, 0) / activeUsers) : 0;
+
+            document.getElementById('totalKudosGiven').textContent = totalKudos;
+            document.getElementById('activeUsers').textContent = activeUsers;
+            document.getElementById('topCategory').textContent = topCategory ? 
+                kudosSystem.categories[topCategory[0]].name : '-';
+            document.getElementById('avgPoints').textContent = avgPoints;
+        }
+
+        // Cargar overview de kudos
+        function loadKudosOverview(container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">📊 Actividad Reciente</h4>
+                        <div class="space-y-3">
+                            ${kudosSystem.kudos.slice(-10).reverse().map(kudos => {
+                                const category = kudosSystem.categories[kudos.category];
+                                return `
+                                    <div class="bg-white p-4 rounded-lg border-l-4 border-${category.color}-400">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <div class="flex items-center gap-2 mb-1">
+                                                    <span>${category.icon}</span>
+                                                    <span class="font-semibold">${kudos.fromName}</span>
+                                                    <span class="text-gray-500">→</span>
+                                                    <span class="font-semibold">${kudos.toName}</span>
+                                                </div>
+                                                <p class="text-sm text-gray-600">${kudos.message}</p>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="bg-${category.color}-100 text-${category.color}-800 px-2 py-1 rounded-full text-xs font-bold">
+                                                    +${kudos.points} pts
+                                                </div>
+                                                <div class="text-xs text-gray-500 mt-1">
+                                                    ${formatTimestamp(kudos.timestamp)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== FUNCIONES DE IA PARA INSIGNIAS =====
+
+        // Generar ideas de insignias con IA
+        function generateBadgeIdeas(userId) {
+            currentBadgeUserId = userId;
+            const user = users[userId];
+            if (!user || !user.detalles) return;
+
+            document.getElementById('badgeIdeasModal').classList.remove('hidden');
+            
+            const content = document.getElementById('badgeIdeasContent');
+            content.innerHTML = `
+                <div class="text-center py-8">
+                    <div class="ai-thinking text-4xl mb-4">🤖</div>
+                    <p class="text-gray-600">Analizando el desempeño de <strong>${user.name}</strong>...</p>
+                    <p class="text-sm text-gray-500 mt-2">Generando sugerencias personalizadas de insignias</p>
+                </div>
+            `;
+
+            // Simular procesamiento de IA
+            setTimeout(() => {
+                const badgeIdeas = generateAIBadgeIdeas(user);
+                displayBadgeIdeas(badgeIdeas, user);
+            }, 2000);
+        }
+
+        // Generar ideas basadas en el perfil del usuario
+        function generateAIBadgeIdeas(user) {
+            const ideas = [];
+            const detalles = user.detalles;
+
+            // Análisis de fortalezas
+            if (detalles.criterios.comunicacion >= 8.5) {
+                ideas.push({
+                    name: "🗣️ Comunicador Excepcional",
+                    description: "Por demostrar habilidades sobresalientes de comunicación con estudiantes",
+                    reason: `Puntaje de comunicación: ${detalles.criterios.comunicacion}/10`,
+                    priority: "alta",
+                    category: "comunicacion"
+                });
+            }
+
+            if (detalles.puntualidad >= 90) {
+                ideas.push({
+                    name: "⏰ Puntualidad Perfecta",
+                    description: "Por mantener un excelente registro de puntualidad en asesorías",
+                    reason: `${detalles.puntualidad}% de puntualidad`,
+                    priority: "alta",
+                    category: "puntualidad"
+                });
+            }
+
+            if (detalles.criterios.retencion >= 8.0) {
+                ideas.push({
+                    name: "🎯 Especialista en Retención",
+                    description: "Por lograr excelentes resultados en retención estudiantil",
+                    reason: `Puntaje de retención: ${detalles.criterios.retencion}/10`,
+                    priority: "media",
+                    category: "retencion"
+                });
+            }
+
+            if (detalles.satisfaccion >= 4.5) {
+                ideas.push({
+                    name: "⭐ Favorito de los Estudiantes",
+                    description: "Por obtener calificaciones excepcionales de satisfacción estudiantil",
+                    reason: `Satisfacción promedio: ${detalles.satisfaccion}/5.0`,
+                    priority: "alta",
+                    category: "satisfaccion"
+                });
+            }
+
+            // Análisis de tendencias
+            const tendenciaPositiva = detalles.tendencias.agosto > detalles.tendencias.junio;
+            if (tendenciaPositiva) {
+                const mejora = detalles.tendencias.agosto - detalles.tendencias.junio;
+                ideas.push({
+                    name: "📈 En Constante Mejora",
+                    description: "Por mostrar una tendencia consistente de crecimiento en el desempeño",
+                    reason: `Mejora de ${mejora} puntos en 3 meses`,
+                    priority: "media",
+                    category: "crecimiento"
+                });
+            }
+
+            if (detalles.estudiantesAtendidos >= 20) {
+                ideas.push({
+                    name: "👥 Asesor Productivo",
+                    description: "Por atender eficientemente un alto volumen de estudiantes",
+                    reason: `${detalles.estudiantesAtendidos} estudiantes atendidos`,
+                    priority: "media",
+                    category: "productividad"
+                });
+            }
+
+            // Insignias de mejora (áreas de oportunidad)
+            if (detalles.criterios.comunicacion < 7.5) {
+                ideas.push({
+                    name: "💬 Comunicador en Desarrollo",
+                    description: "Insignia de progreso para reconocer esfuerzos en mejorar la comunicación",
+                    reason: "Área de oportunidad identificada",
+                    priority: "baja",
+                    category: "desarrollo"
+                });
+            }
+
+            // Insignias especiales basadas en combinaciones
+            if (detalles.criterios.comunicacion >= 8.0 && detalles.criterios.satisfaccionEstudiantil >= 8.0) {
+                ideas.push({
+                    name: "🌟 Mentor Inspirador",
+                    description: "Por combinar excelente comunicación con alta satisfacción estudiantil",
+                    reason: "Combinación de fortalezas en comunicación y satisfacción",
+                    priority: "alta",
+                    category: "especial"
+                });
+            }
+
+            return ideas.slice(0, 6); // Limitar a 6 sugerencias
+        }
+
+        // Mostrar ideas de insignias
+        function displayBadgeIdeas(ideas, user) {
+            const content = document.getElementById('badgeIdeasContent');
+            
+            content.innerHTML = `
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold text-gray-800 mb-2">📊 Análisis para: ${user.name}</h4>
+                    <p class="text-gray-600">Basado en el desempeño actual, aquí tienes sugerencias de insignias personalizadas:</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-4">
+                    ${ideas.map(idea => `
+                        <div class="ai-suggestion text-white p-4 rounded-lg">
+                            <div class="flex justify-between items-start mb-2">
+                                <h5 class="font-bold text-lg">${idea.name}</h5>
+                                <span class="text-xs px-2 py-1 bg-white bg-opacity-20 rounded-full">
+                                    ${idea.priority === 'alta' ? '🔥 Alta' : idea.priority === 'media' ? '⚡ Media' : '💡 Baja'}
+                                </span>
+                            </div>
+                            <p class="text-sm mb-3 opacity-90">${idea.description}</p>
+                            <div class="text-xs bg-white bg-opacity-10 rounded p-2">
+                                <strong>Justificación:</strong> ${idea.reason}
+                            </div>
+                            <button onclick="assignBadge('${idea.name}', '${idea.description}')" 
+                                    class="mt-3 bg-white text-purple-600 px-3 py-1 rounded text-sm font-semibold hover:bg-gray-100 transition-colors">
+                                ✅ Asignar Insignia
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h5 class="font-semibold text-blue-800 mb-2">💡 Recomendaciones Adicionales:</h5>
+                    <ul class="text-sm text-blue-700 space-y-1">
+                        <li>• Considera las insignias de alta prioridad para reconocimiento inmediato</li>
+                        <li>• Las insignias de desarrollo pueden motivar mejoras en áreas específicas</li>
+                        <li>• Combina insignias con planes de desarrollo personalizados</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Asignar insignia (simulado)
+        function assignBadge(badgeName, badgeDescription) {
+            const user = users[currentBadgeUserId];
+            alert(`✅ Insignia "${badgeName}" asignada exitosamente a ${user.name}\n\n📝 Descripción: ${badgeDescription}`);
+        }
+
+        // Regenerar ideas de insignias
+        function regenerateBadgeIdeas() {
+            if (currentBadgeUserId) {
+                generateBadgeIdeas(currentBadgeUserId);
+            }
+        }
+
+        // Cerrar modal de ideas de insignias
+        function closeBadgeIdeasModal() {
+            document.getElementById('badgeIdeasModal').classList.add('hidden');
+            currentBadgeUserId = null;
+        }
+
+        // ===== FUNCIONES DE IA PARA PLAN DE TRABAJO =====
+
+        // Abrir asistente IA para plan de trabajo
+        function openWorkPlanAI() {
+            if (!currentUser || !currentUser.detalles) return;
+
+            document.getElementById('workPlanAIModal').classList.remove('hidden');
+            
+            const content = document.getElementById('workPlanAIContent');
+            content.innerHTML = `
+                <div class="text-center py-8">
+                    <div class="ai-thinking text-4xl mb-4">🤖</div>
+                    <p class="text-gray-600">Analizando tu evaluación y generando plan personalizado...</p>
+                    <p class="text-sm text-gray-500 mt-2">Esto puede tomar unos segundos</p>
+                </div>
+            `;
+
+            // Simular procesamiento de IA
+            setTimeout(() => {
+                const workPlan = generateAIWorkPlan(currentUser);
+                displayWorkPlan(workPlan);
+            }, 2500);
+        }
+
+        // Generar plan de trabajo con IA
+        function generateAIWorkPlan(user) {
+            const detalles = user.detalles;
+            const plan = {
+                objetivos: [],
+                actividades: [],
+                recursos: [],
+                timeline: [],
+                metricas: []
+            };
+
+            // Análisis de áreas de mejora
+            if (detalles.criterios.comunicacion < 8.0) {
+                plan.objetivos.push({
+                    area: "Comunicación",
+                    objetivo: "Mejorar habilidades de comunicación efectiva",
+                    meta: "Alcanzar puntaje de 8.5/10 en comunicación",
+                    prioridad: "alta"
+                });
+                
+                plan.actividades.push({
+                    titulo: "Taller de Comunicación Asertiva",
+                    descripcion: "Participar en taller especializado en técnicas de comunicación",
+                    duracion: "2 semanas",
+                    tipo: "capacitacion"
+                });
+            }
+
+            if (detalles.puntualidad < 90) {
+                plan.objetivos.push({
+                    area: "Puntualidad",
+                    objetivo: "Mejorar gestión del tiempo y puntualidad",
+                    meta: "Alcanzar 95% de puntualidad",
+                    prioridad: "media"
+                });
+                
+                plan.actividades.push({
+                    titulo: "Sistema de Recordatorios Digitales",
+                    descripcion: "Implementar herramientas de gestión de tiempo y recordatorios",
+                    duracion: "1 semana",
+                    tipo: "herramienta"
+                });
+            }
+
+            if (detalles.criterios.retencion < 8.0) {
+                plan.objetivos.push({
+                    area: "Retención Estudiantil",
+                    objetivo: "Desarrollar estrategias efectivas de retención",
+                    meta: "Mejorar índice de retención en 15%",
+                    prioridad: "alta"
+                });
+                
+                plan.actividades.push({
+                    titulo: "Curso de Estrategias de Retención",
+                    descripcion: "Capacitación en técnicas avanzadas de seguimiento estudiantil",
+                    duracion: "3 semanas",
+                    tipo: "capacitacion"
+                });
+            }
+
+            // Recursos recomendados
+            plan.recursos = [
+                {
+                    tipo: "Libro",
+                    titulo: "Comunicación Efectiva en Educación",
+                    descripcion: "Guía práctica para mejorar la comunicación con estudiantes"
+                },
+                {
+                    tipo: "Plataforma",
+                    titulo: "Sistema de Gestión de Citas",
+                    descripcion: "Herramienta digital para optimizar la programación de asesorías"
+                },
+                {
+                    tipo: "Comunidad",
+                    titulo: "Red de Asesores Académicos",
+                    descripcion: "Grupo de intercambio de mejores prácticas"
+                }
+            ];
+
+            // Timeline sugerido
+            plan.timeline = [
+                { semana: 1, actividad: "Evaluación inicial y establecimiento de metas" },
+                { semana: 2, actividad: "Inicio de capacitaciones prioritarias" },
+                { semana: 4, actividad: "Implementación de nuevas herramientas" },
+                { semana: 6, actividad: "Evaluación intermedia de progreso" },
+                { semana: 8, actividad: "Ajustes y optimización del plan" },
+                { semana: 12, actividad: "Evaluación final y planificación siguiente ciclo" }
+            ];
+
+            // Métricas de seguimiento
+            plan.metricas = [
+                { metrica: "Puntaje de Comunicación", actual: detalles.criterios.comunicacion, meta: 8.5 },
+                { metrica: "Puntualidad (%)", actual: detalles.puntualidad, meta: 95 },
+                { metrica: "Satisfacción Estudiantil", actual: detalles.satisfaccion, meta: 4.8 },
+                { metrica: "Índice de Retención", actual: detalles.criterios.retencion, meta: 8.5 }
+            ];
+
+            return plan;
+        }
+
+        // Mostrar plan de trabajo generado
+        function displayWorkPlan(plan) {
+            const content = document.getElementById('workPlanAIContent');
+            
+            content.innerHTML = `
+                <div class="mb-6">
+                    <h4 class="text-2xl font-bold text-gray-800 mb-2">🎯 Tu Plan de Trabajo Personalizado</h4>
+                    <p class="text-gray-600">Basado en tu evaluación actual, aquí tienes un plan detallado para mejorar tu desempeño:</p>
+                </div>
+
+                <div class="mb-8">
+                    <h5 class="text-lg font-semibold text-blue-600 mb-4">🎯 Objetivos Principales</h5>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        ${plan.objetivos.map(obj => `
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h6 class="font-semibold text-blue-800">${obj.area}</h6>
+                                    <span class="text-xs px-2 py-1 bg-blue-200 text-blue-800 rounded-full">
+                                        ${obj.prioridad === 'alta' ? '🔥 Alta' : '⚡ Media'}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-blue-700 mb-2">${obj.objetivo}</p>
+                                <p class="text-xs text-blue-600 font-medium">Meta: ${obj.meta}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h5 class="text-lg font-semibold text-green-600 mb-4">📚 Actividades Recomendadas</h5>
+                    <div class="space-y-3">
+                        ${plan.actividades.map((act, index) => `
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h6 class="font-semibold text-green-800">${act.titulo}</h6>
+                                    <span class="text-xs px-2 py-1 bg-green-200 text-green-800 rounded-full">${act.duracion}</span>
+                                </div>
+                                <p class="text-sm text-green-700">${act.descripcion}</p>
+                                <div class="mt-2">
+                                    <input type="checkbox" id="activity-${index}" class="mr-2">
+                                    <label for="activity-${index}" class="text-xs text-green-600">Marcar como completada</label>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h5 class="text-lg font-semibold text-purple-600 mb-4">📅 Cronograma Sugerido</h5>
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                        <div class="space-y-2">
+                            ${plan.timeline.map(item => `
+                                <div class="flex items-center">
+                                    <div class="w-16 text-sm font-semibold text-purple-600">Sem ${item.semana}</div>
+                                    <div class="flex-1 text-sm text-purple-700">${item.actividad}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h5 class="text-lg font-semibold text-orange-600 mb-4">📊 Métricas de Seguimiento</h5>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        ${plan.metricas.map(metrica => `
+                            <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                                <h6 class="font-semibold text-orange-800 mb-2">${metrica.metrica}</h6>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-orange-600">Actual: ${metrica.actual}</span>
+                                    <span class="text-orange-600">Meta: ${metrica.meta}</span>
+                                </div>
+                                <div class="w-full bg-orange-200 rounded-full h-2">
+                                    <div class="bg-orange-500 h-2 rounded-full" style="width: ${(metrica.actual / metrica.meta) * 100}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h5 class="text-lg font-semibold text-gray-600 mb-4">📖 Recursos Recomendados</h5>
+                    <div class="space-y-2">
+                        ${plan.recursos.map(recurso => `
+                            <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                                <div class="flex items-start">
+                                    <span class="text-sm font-semibold text-gray-600 mr-2">${recurso.tipo}:</span>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-800">${recurso.titulo}</p>
+                                        <p class="text-xs text-gray-600">${recurso.descripcion}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-4 rounded-lg">
+                    <h6 class="font-semibold mb-2">🤖 Consejo de la IA:</h6>
+                    <p class="text-sm">Este plan está diseñado específicamente para tu perfil. Recuerda que la consistencia es clave para el éxito. ¡Puedes hacerlo!</p>
+                </div>
+            `;
+        }
+
+        // Regenerar plan de trabajo
+        function regenerateWorkPlan() {
+            if (currentUser) {
+                openWorkPlanAI();
+            }
+        }
+
+        // Cerrar modal de plan de trabajo IA
+        function closeWorkPlanAI() {
+            document.getElementById('workPlanAIModal').classList.add('hidden');
+        }
+
+        // ===============================================
+        // ===== FUNCIÓN DE LOGIN REPARADA Y MEJORADA =====
+        // ===============================================
+        function login() {
+            const userInput = document.getElementById('userInput').value.trim().toLowerCase();
+            const errorDiv = document.getElementById('loginError');
+
+            if (!userInput) {
+                errorDiv.classList.remove('hidden');
+                errorDiv.textContent = '❌ Por favor ingresa tu usuario';
+                return;
+            }
+            
+            let foundUser = null;
+            let originalUserKey = null; // Guardará la clave principal (ej: 'usuario01')
+
+            // Búsqueda única y eficiente. Se detiene al encontrar el primer resultado.
+            for (const key of Object.keys(users)) {
+                // Evitamos buscar en las claves de alias para no duplicar resultados
+                if (key.startsWith('vici')) continue;
+
+                const user = users[key];
+                const normalizedUserInput = userInput.replace(/\s+/g, '');
+
+                // Prioridad 1: Coincidencia con el nombre de usuario (ej: 'usuario01')
+                if (key.toLowerCase() === normalizedUserInput) {
+                    foundUser = user;
+                    originalUserKey = key;
+                    break;
+                }
+                // Prioridad 2: Coincidencia con el código VICI (ej: 'vici001')
+                if (user.codigoVici && user.codigoVici.toLowerCase() === normalizedUserInput) {
+                    foundUser = user;
+                    originalUserKey = key;
+                    break;
+                }
+                // Prioridad 3: Coincidencia con el nombre completo (ej: 'usuario 01')
+                if (user.name && user.name.toLowerCase().replace(/\s+/g, '') === normalizedUserInput) {
+                    foundUser = user;
+                    originalUserKey = key;
+                    break;
+                }
+            }
+            
+            if (foundUser) {
+                // Configurar usuario actual, asegurando guardar la clave original
+                currentUser = {
+                    ...foundUser,
+                    originalKey: originalUserKey 
+                };
+                
+                errorDiv.classList.add('hidden');
+                console.log('🎉 Login exitoso para:', currentUser.name, 'con clave original:', originalUserKey);
+                
+                // Redirigir según el rol
+                if (currentUser.role === 'admin') {
+                    showAdminPanel();
+                } else {
+                    showDashboard();
+                }
+            } else {
+                console.log('❌ Usuario no encontrado:', userInput);
+                errorDiv.classList.remove('hidden');
+                errorDiv.textContent = '❌ Usuario no encontrado. Verifica tu información.';
+            }
+        }
+
+
+        // Función para mostrar el panel de administrador
+        function showAdminPanel() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            loadUsersTable();
+            loadGeneralSettings();
+        }
+
+        // Función para mostrar el dashboard
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            // Actualizar nombre de usuario
+            document.getElementById('userWelcome').textContent = `Bienvenido, ${currentUser.name}`;
+            
+            // Mostrar tab por defecto
+            showTab('resumen');
+        }
+
+        // Función para mostrar login
+        function showLogin() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('userInput').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+            currentUser = null;
+        }
+
+        // Función para cambiar tabs
+        function showTab(tabName) {
+            // Ocultar todos los contenidos
+            const contents = ['resumen', 'tendencias', 'insignias', 'kudos', 'plan'];
+            contents.forEach(content => {
+                document.getElementById(`content-${content}`).classList.add('hidden');
+                document.getElementById(`tab-${content}`).className = 'flex-1 py-4 px-6 font-semibold transition-all tab-inactive';
+            });
+            
+            // Mostrar contenido seleccionado
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).className = 'flex-1 py-4 px-6 font-semibold transition-all tab-active';
+            
+            // Cargar contenido específico si es necesario
+            if (tabName === 'kudos') {
+                loadKudosContent();
+            }
+        }
+
+        // ===== FUNCIONES DE PIZARRA COLABORATIVA =====
+
+        // Abrir pizarra colaborativa
+        function openCollaborativeBoard() {
+            document.getElementById('collaborativeBoardModal').classList.remove('hidden');
+            loadPosts();
+        }
+
+        // Cerrar pizarra colaborativa
+        function closeCollaborativeBoard() {
+            document.getElementById('collaborativeBoardModal').classList.add('hidden');
+            // Limpiar formulario
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            document.getElementById('postCategory').value = 'general';
+        }
+
+        // Cargar posts
+        function loadPosts() {
+            const postsList = document.getElementById('postsList');
+            postsList.innerHTML = '';
+
+            // Ordenar posts por fecha (más recientes primero)
+            const sortedPosts = [...collaborativePosts].sort((a, b) => b.timestamp - a.timestamp);
+
+            sortedPosts.forEach(post => {
+                const categoryIcons = {
+                    general: '💡',
+                    comunicacion: '💬',
+                    organizacion: '📋',
+                    motivacion: '🚀',
+                    tecnico: '🔧'
+                };
+
+                const categoryNames = {
+                    general: 'General',
+                    comunicacion: 'Comunicación',
+                    organizacion: 'Organización',
+                    motivacion: 'Motivación',
+                    tecnico: 'Técnico'
+                };
+
+                const postElement = document.createElement('div');
+                postElement.className = 'post-card bg-white rounded-xl p-6 border border-gray-200 shadow-sm';
+                
+                postElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold">
+                                ${post.author.charAt(0)}
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">${post.author}</h4>
+                                <p class="text-sm text-gray-500">${formatTimestamp(post.timestamp)}</p>
+                            </div>
+                        </div>
+                        <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm">
+                            ${categoryIcons[post.category]} ${categoryNames[post.category]}
+                        </span>
+                    </div>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">${post.title}</h3>
+                    <p class="text-gray-600 mb-4">${post.content}</p>
+                    
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                        <div class="flex items-center gap-4">
+                            <button onclick="toggleLike(${post.id})" class="like-btn flex items-center gap-2 text-gray-500 hover:text-red-500 transition-colors">
+                                <span class="text-lg">❤️</span>
+                                <span>${post.likes}</span>
+                            </button>
+                            <button onclick="toggleComments(${post.id})" class="flex items-center gap-2 text-gray-500 hover:text-blue-500 transition-colors">
+                                <span class="text-lg">💬</span>
+                                <span>${post.comments.length}</span>
+                            </button>
+                        </div>
+                        <button onclick="sharePost(${post.id})" class="text-gray-500 hover:text-green-500 transition-colors">
+                            <span class="text-lg">📤</span>
+                        </button>
+                    </div>
+                    
+                    <div id="comments-${post.id}" class="hidden mt-4 pt-4 border-t border-gray-100">
+                        <div class="space-y-3 mb-4">
+                            ${post.comments.map(comment => `
+                                <div class="bg-gray-50 rounded-lg p-3">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-semibold text-sm text-gray-800">${comment.author}</span>
+                                        <span class="text-xs text-gray-500">${formatTimestamp(comment.timestamp)}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">${comment.content}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="comment-input-${post.id}" placeholder="Escribe un comentario..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                            <button onclick="addComment(${post.id})" class="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-purple-600">
+                                Comentar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                postsList.appendChild(postElement);
+            });
+        }
+
+        // Añadir nuevo post
+        function addPost() {
+            const title = document.getElementById('postTitle').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            const category = document.getElementById('postCategory').value;
+
+            if (!title || !content) {
+                alert('❌ Por favor completa el título y contenido del post');
+                return;
+            }
+
+            const newPost = {
+                id: postIdCounter++,
+                title: title,
+                content: content,
+                author: currentUser ? currentUser.name : 'Usuario Anónimo',
+                category: category,
+                timestamp: new Date(),
+                likes: 0,
+                likedBy: [],
+                comments: []
+            };
+
+            collaborativePosts.push(newPost);
+            
+            // Limpiar formulario
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            document.getElementById('postCategory').value = 'general';
+            
+            // Recargar posts
+            loadPosts();
+            
+            // Mostrar notificación
+            showNotification('✅ ¡Post publicado exitosamente!', 'success');
+        }
+
+        // Toggle like en post
+        function toggleLike(postId) {
+            const post = collaborativePosts.find(p => p.id === postId);
+            if (!post) return;
+
+            const userId = currentUser ? currentUser.name : 'usuario_anonimo';
+            const likedIndex = post.likedBy.indexOf(userId);
+
+            if (likedIndex === -1) {
+                post.likes++;
+                post.likedBy.push(userId);
+            } else {
+                post.likes--;
+                post.likedBy.splice(likedIndex, 1);
+            }
+
+            loadPosts();
+        }
+
+        // Toggle comentarios
+        function toggleComments(postId) {
+            const commentsDiv = document.getElementById(`comments-${postId}`);
+            commentsDiv.classList.toggle('hidden');
+        }
+
+        // Añadir comentario
+        function addComment(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const content = input.value.trim();
+
+            if (!content) return;
+
+            const post = collaborativePosts.find(p => p.id === postId);
+            if (!post) return;
+
+            const newComment = {
+                id: Date.now(),
+                author: currentUser ? currentUser.name : 'Usuario Anónimo',
+                content: content,
+                timestamp: new Date()
+            };
+
+            post.comments.push(newComment);
+            input.value = '';
+            loadPosts();
+        }
+
+        // Compartir post (simulado)
+        function sharePost(postId) {
+            const post = collaborativePosts.find(p => p.id === postId);
+            if (!post) return;
+
+            showNotification(`📤 Post "${post.title}" compartido exitosamente`, 'info');
+        }
+
+        // Mostrar notificación
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white p-4 rounded-lg shadow-lg z-50 fade-in`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Formatear timestamp
+        function formatTimestamp(timestamp) {
+            const now = new Date();
+            const diff = now - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'Ahora';
+            if (minutes < 60) return `${minutes}m`;
+            if (hours < 24) return `${hours}h`;
+            if (days < 7) return `${days}d`;
+            return timestamp.toLocaleDateString();
+        }
+
+        // ===== FUNCIONES ADMINISTRATIVAS =====
+
+        // Cargar configuración general
+        function loadGeneralSettings() {
+            document.getElementById('mainTitle').value = generalSettings.mainTitle;
+            document.getElementById('subtitle').value = generalSettings.subtitle;
+            document.getElementById('description').value = generalSettings.description;
+        }
+
+        // Guardar configuración general
+        function saveGeneralSettings() {
+            generalSettings.mainTitle = document.getElementById('mainTitle').value;
+            generalSettings.subtitle = document.getElementById('subtitle').value;
+            generalSettings.description = document.getElementById('description').value;
+            
+            showNotification('✅ Configuración general guardada exitosamente', 'success');
+        }
+
+        // Cargar tabla de usuarios
+        function loadUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+
+            Object.keys(users).forEach(key => {
+                if (key.startsWith('vici')) return; // Evitar duplicados de códigos VICI
+                
+                const user = users[key];
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-3">${key}</td>
+                    <td class="px-4 py-3">${user.name}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 rounded-full text-xs ${user.role === 'admin' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}">
+                            ${user.role === 'admin' ? 'Admin' : 'Usuario'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">${user.codigoVici || '-'}</td>
+                    <td class="px-4 py-3">${user.puntajeGeneral || '-'}</td>
+                    <td class="px-4 py-3">
+                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-bold">
+                            ${kudosSystem.userPoints[key] || 0} pts
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 max-w-xs truncate">${user.comentarios || '-'}</td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex gap-1 justify-center">
+                            <button onclick="editUser('${key}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs hover:bg-blue-600">
+                                ✏️ Editar
+                            </button>
+                            <button onclick="generateBadgeIdeas('${key}')" class="bg-purple-500 text-white px-2 py-1 rounded text-xs hover:bg-purple-600">
+                                🤖 IA
+                            </button>
+                            <button onclick="deleteUser('${key}')" class="bg-red-500 text-white px-2 py-1 rounded text-xs hover:bg-red-600">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Abrir modal añadir usuario
+        function openAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('hidden');
+        }
+
+        // Cerrar modal añadir usuario
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').classList.add('hidden');
+            // Limpiar campos
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newName').value = '';
+            document.getElementById('newRole').value = 'user';
+            document.getElementById('newCodigoVici').value = '';
+            document.getElementById('newPuntaje').value = '';
+            document.getElementById('newMeta').value = '';
+            document.getElementById('newComments').value = '';
+        }
+
+        // Añadir usuario
+        function addUser() {
+            const username = document.getElementById('newUsername').value.trim();
+            const name = document.getElementById('newName').value.trim();
+            const role = document.getElementById('newRole').value;
+            const codigoVici = document.getElementById('newCodigoVici').value.trim();
+            const puntaje = parseInt(document.getElementById('newPuntaje').value) || 0;
+            const meta = parseInt(document.getElementById('newMeta').value) || 0;
+            const comments = document.getElementById('newComments').value.trim();
+
+            if (!username || !name) {
+                alert('❌ Usuario y nombre son obligatorios');
+                return;
+            }
+
+            if (users[username.toLowerCase()]) {
+                alert('❌ El usuario ya existe');
+                return;
+            }
+
+            users[username.toLowerCase()] = {
+                role: role,
+                name: name,
+                codigoVici: codigoVici,
+                puntajeGeneral: puntaje,
+                metaLlamadas: meta,
+                comentarios: comments,
+                detalles: {
+                    calificacionGeneral: puntaje,
+                    estudiantesAtendidos: Math.floor(Math.random() * 15) + 15,
+                    puntualidad: Math.floor(Math.random() * 20) + 80,
+                    satisfaccion: (Math.random() * 1.5 + 3.5).toFixed(1),
+                    fortalezas: ['Comunicación efectiva', 'Conocimiento técnico'],
+                    areasMejora: ['Seguimiento', 'Documentación'],
+                    tendencias: {
+                        junio: Math.floor(Math.random() * 20) + 70,
+                        julio: Math.floor(Math.random() * 20) + 75,
+                        agosto: Math.floor(Math.random() * 20) + 75
+                    },
+                    criterios: {
+                        retencion: (Math.random() * 3 + 7).toFixed(1),
+                        reincorporacion: (Math.random() * 3 + 7).toFixed(1),
+                        satisfaccionEstudiantil: (Math.random() * 3 + 7).toFixed(1),
+                        puntualidad: (Math.random() * 3 + 7).toFixed(1),
+                        comunicacion: (Math.random() * 3 + 7).toFixed(1)
+                    }
+                }
+            };
+
+            // Añadir código VICI como clave alternativa si existe
+            if (codigoVici) {
+                users[codigoVici.toLowerCase()] = users[username.toLowerCase()];
+            }
+
+            // Inicializar puntos de kudos
+            kudosSystem.userPoints[username.toLowerCase()] = 0;
+
+            closeAddUserModal();
+            loadUsersTable();
+            showNotification('✅ Usuario añadido exitosamente', 'success');
+        }
+
+        // Editar usuario
+        function editUser(userId) {
+            editingUserId = userId;
+            const user = users[userId];
+            
+            document.getElementById('userDetailsModal').classList.remove('hidden');
+            
+            const content = document.getElementById('userDetailsContent');
+            content.innerHTML = `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Usuario:</label>
+                        <input type="text" id="edit-username" value="${userId}" class="w-full px-3 py-2 border border-gray-300 rounded-lg" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre:</label>
+                        <input type="text" id="edit-name" value="${user.name}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Rol:</label>
+                        <select id="edit-role" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="user" ${user.role === 'user' ? 'selected' : ''}>Usuario</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Administrador</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Código VICI:</label>
+                        <input type="text" id="edit-codigoVici" value="${user.codigoVici || ''}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Puntaje General:</label>
+                        <input type="number" id="edit-puntaje" value="${user.puntajeGeneral || 0}" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Meta de Llamadas:</label>
+                        <input type="number" id="edit-meta" value="${user.metaLlamadas || 0}" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Comentarios:</label>
+                        <textarea id="edit-comments" class="w-full px-3 py-2 border border-gray-300 rounded-lg h-20">${user.comentarios || ''}</textarea>
+                    </div>
+                </div>
+                
+                ${user.detalles ? `
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <h4 class="text-lg font-semibold text-gray-800 mb-4">📊 Detalles de Evaluación</h4>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Estudiantes Atendidos:</label>
+                            <input type="number" id="edit-estudiantes" value="${user.detalles.estudiantesAtendidos || 0}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Puntualidad (%):</label>
+                            <input type="number" id="edit-puntualidad" value="${user.detalles.puntualidad || 0}" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Satisfacción:</label>
+                            <input type="number" id="edit-satisfaccion" value="${user.detalles.satisfaccion || 0}" min="0" max="5" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        // Guardar detalles de usuario
+        function saveUserDetails() {
+            if (!editingUserId) return;
+            
+            const user = users[editingUserId];
+            
+            user.name = document.getElementById('edit-name').value.trim();
+            user.role = document.getElementById('edit-role').value;
+            user.codigoVici = document.getElementById('edit-codigoVici').value.trim();
+            user.puntajeGeneral = parseInt(document.getElementById('edit-puntaje').value) || 0;
+            user.metaLlamadas = parseInt(document.getElementById('edit-meta').value) || 0;
+            user.comentarios = document.getElementById('edit-comments').value.trim();
+            
+            // Actualizar detalles si existen
+            if (user.detalles) {
+                const estudiantesInput = document.getElementById('edit-estudiantes');
+                const puntualidadInput = document.getElementById('edit-puntualidad');
+                const satisfaccionInput = document.getElementById('edit-satisfaccion');
+                
+                if (estudiantesInput) user.detalles.estudiantesAtendidos = parseInt(estudiantesInput.value) || 0;
+                if (puntualidadInput) user.detalles.puntualidad = parseInt(puntualidadInput.value) || 0;
+                if (satisfaccionInput) user.detalles.satisfaccion = parseFloat(satisfaccionInput.value) || 0;
+            }
+            
+            closeUserDetailsModal();
+            loadUsersTable();
+            showNotification('✅ Usuario actualizado exitosamente', 'success');
+        }
+
+        // Cerrar modal detalles de usuario
+        function closeUserDetailsModal() {
+            document.getElementById('userDetailsModal').classList.add('hidden');
+            editingUserId = null;
+        }
+
+        // Eliminar usuario
+        function deleteUser(userId) {
+            if (userId === 'admin') {
+                alert('❌ No se puede eliminar el usuario administrador');
+                return;
+            }
+            
+            if (confirm(`¿Estás seguro de eliminar el usuario "${userId}"?`)) {
+                const user = users[userId];
+                
+                // Eliminar usuario principal
+                delete users[userId];
+                
+                // Eliminar código VICI asociado si existe
+                if (user.codigoVici) {
+                    delete users[user.codigoVici.toLowerCase()];
+                }
+                
+                // Eliminar puntos de kudos
+                delete kudosSystem.userPoints[userId];
+                
+                loadUsersTable();
+                showNotification('✅ Usuario eliminado exitosamente', 'success');
+            }
+        }
+
+        // Confirmar limpiar tabla
+        function confirmClearTable() {
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        // Cerrar modal confirmación
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        // Limpiar tabla
+        function clearTable() {
+            // Mantener solo el usuario admin
+            const adminUser = users.admin;
+            users = { admin: adminUser };
+            kudosSystem.userPoints = { admin: 0 };
+            kudosSystem.kudos = [];
+            
+            closeConfirmModal();
+            loadUsersTable();
+            showNotification('✅ Tabla limpiada exitosamente', 'success');
+        }
+
+        // Abrir modal categorías
+        function openCategoriesModal() {
+            document.getElementById('categoriesModal').classList.remove('hidden');
+            loadCategoriesList();
+        }
+
+        // Cerrar modal categorías
+        function closeCategoriesModal() {
+            document.getElementById('categoriesModal').classList.add('hidden');
+        }
+
+        // Cargar lista de categorías
+        function loadCategoriesList() {
+            const container = document.getElementById('categoriesList');
+            container.innerHTML = '';
+            
+            evaluationCategories.forEach((category, index) => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-lg border';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <input type="text" value="${category.name}" class="font-semibold bg-transparent border-none text-gray-800" onchange="updateCategoryName(${index}, this.value)">
+                        <button onclick="removeCategory(${index})" class="text-red-500 hover:text-red-700">🗑️</button>
+                    </div>
+                    <div class="space-y-2">
+                        ${category.criteria.map((criterion, cIndex) => `
+                            <div class="flex items-center gap-2">
+                                <input type="text" value="${criterion}" class="flex-1 px-2 py-1 border border-gray-300 rounded text-sm" onchange="updateCriterion(${index}, ${cIndex}, this.value)">
+                                <button onclick="removeCriterion(${index}, ${cIndex})" class="text-red-500 hover:text-red-700 text-sm">❌</button>
+                            </div>
+                        `).join('')}
+                        <button onclick="addCriterion(${index})" class="text-blue-500 hover:text-blue-700 text-sm">➕ Añadir criterio</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Funciones para gestión de categorías
+        function addCategory() {
+            evaluationCategories.push({
+                id: Date.now(),
+                name: 'Nueva Categoría',
+                criteria: ['Nuevo criterio']
+            });
+            loadCategoriesList();
+        }
+
+        function removeCategory(index) {
+            evaluationCategories.splice(index, 1);
+            loadCategoriesList();
+        }
+
+        function updateCategoryName(index, newName) {
+            evaluationCategories[index].name = newName;
+        }
+
+        function addCriterion(categoryIndex) {
+            evaluationCategories[categoryIndex].criteria.push('Nuevo criterio');
+            loadCategoriesList();
+        }
+
+        function removeCriterion(categoryIndex, criterionIndex) {
+            evaluationCategories[categoryIndex].criteria.splice(criterionIndex, 1);
+            loadCategoriesList();
+        }
+
+        function updateCriterion(categoryIndex, criterionIndex, newValue) {
+            evaluationCategories[categoryIndex].criteria[criterionIndex] = newValue;
+        }
+
+        function saveCategoriesChanges() {
+            closeCategoriesModal();
+            showNotification('✅ Categorías guardadas exitosamente', 'success');
+        }
+
+        // Abrir modal tendencias
+        function openTrendsModal() {
+            document.getElementById('trendsModal').classList.remove('hidden');
+            loadTrendsList();
+        }
+
+        // Cerrar modal tendencias
+        function closeTrendsModal() {
+            document.getElementById('trendsModal').classList.add('hidden');
+        }
+
+        // Cargar lista de tendencias
+        function loadTrendsList() {
+            const container = document.getElementById('trendsList');
+            container.innerHTML = '';
+            
+            trendCategories.forEach((trend, index) => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-lg border';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <input type="text" value="${trend.name}" class="font-semibold bg-transparent border-none text-gray-800" onchange="updateTrendName(${index}, this.value)">
+                        <button onclick="removeTrend(${index})" class="text-red-500 hover:text-red-700">🗑️</button>
+                    </div>
+                    <textarea class="w-full px-2 py-1 border border-gray-300 rounded text-sm" onchange="updateTrendDescription(${index}, this.value)">${trend.description}</textarea>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Funciones para gestión de tendencias
+        function addTrendCategory() {
+            trendCategories.push({
+                id: Date.now(),
+                name: 'Nueva Categoría',
+                description: 'Descripción de la nueva categoría'
+            });
+            loadTrendsList();
+        }
+
+        function removeTrend(index) {
+            trendCategories.splice(index, 1);
+            loadTrendsList();
+        }
+
+        function updateTrendName(index, newName) {
+            trendCategories[index].name = newName;
+        }
+
+        function updateTrendDescription(index, newDescription) {
+            trendCategories[index].description = newDescription;
+        }
+
+        function saveTrendsChanges() {
+            closeTrendsModal();
+            showNotification('✅ Tendencias guardadas exitosamente', 'success');
+        }
+
+        // Generar y descargar HTML
+        function generateAndDownloadHTML() {
+            showNotification('📥 Generando archivo HTML...', 'info');
+            
+            setTimeout(() => {
+                const htmlContent = generateCompleteHTML();
+                downloadHTML(htmlContent, 'evaluacion-modular.html');
+                showNotification('✅ Archivo descargado exitosamente', 'success');
+            }, 1000);
+        }
+
+        // Generar HTML completo
+        function generateCompleteHTML() {
+            // Aquí iría la lógica para generar el HTML completo
+            // Por simplicidad, retornamos el HTML actual
+            return document.documentElement.outerHTML;
+        }
+
+        // Descargar HTML
+        function downloadHTML(content, filename) {
+            const blob = new Blob([content], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Inicialización al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Sistema de Kudos para Asesores Académicos cargado');
+            console.log('👥 Usuarios disponibles:', Object.keys(users));
+            console.log('🌟 Sistema Kudos inicializado:', kudosSystem.kudos.length, 'reconocimientos');
+            console.log('✅ Sistema listo para usar');
+            
+            // Verificar usuarios de prueba
+            const testUsers = ['admin', 'usuario01', 'usuario02', 'vici001'];
+            testUsers.forEach(user => {
+                if (users[user]) {
+                    console.log(`✅ Usuario ${user} disponible:`, users[user].name);
+                } else {
+                    console.log(`❌ Usuario ${user} NO encontrado`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
